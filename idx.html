@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EcoWatt Vision | Smart Energy Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #e9f3ec, #cbe0da);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.06"><path fill="%232b7a4b" d="M52,58c4-6,12-8,18-4s8,12,4,18s-12,8-18,4S48,64,52,58z M132,118c-3-5-2-12,3-15s12-2,15,3s2,12-3,15S135,123,132,118z M92,28c5-4,12-3,15,2s2,12-3,15s-12,2-15-3S87,32,92,28z"/></svg>');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Landing Page */
+        .landing-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 80vh;
+        }
+        .landing-info {
+            flex: 1.2;
+            min-width: 280px;
+        }
+        .landing-info h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1f4d34, #2e9c62, #f3b33d);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        .landing-info .tagline {
+            font-size: 1.2rem;
+            color: #2d6a48;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #f3b33d;
+            padding-left: 1rem;
+        }
+        .feature-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin: 2rem 0;
+        }
+        .feature-card {
+            background: rgba(255,255,240,0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            width: calc(33% - 0.8rem);
+            min-width: 160px;
+            border: 1px solid rgba(70,130,90,0.2);
+            transition: all 0.2s;
+        }
+        .feature-card i {
+            font-size: 2rem;
+            color: #2b8b5a;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .feature-card p {
+            font-size: 0.85rem;
+            color: #3e5f4e;
+        }
+        .auth-card {
+            flex: 0.9;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,32,16,0.35);
+            border: 1px solid rgba(70,130,90,0.3);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .auth-header .logo-icon {
+            background: #eef6e8;
+            width: 70px;
+            height: 70px;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            font-weight: 600;
+            color: #1e3a2f;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 2rem;
+            border: 1px solid #cbdcd0;
+            background: #fff;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: #2b8b5a;
+            box-shadow: 0 0 0 3px rgba(43,139,90,0.2);
+            outline: none;
+        }
+        .btn {
+            background: linear-gradient(95deg, #1f6e48, #2b8b5a);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 3rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #2b8b5a;
+            color: #1f5e3f;
+        }
+        .btn-outline:hover {
+            background: rgba(43,139,90,0.1);
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #cfe3d8;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem 0;
+            font-weight: 600;
+            cursor: pointer;
+            color: #4f6f5e;
+            transition: 0.2s;
+        }
+        .tab-active {
+            color: #2b7a4b;
+            border-bottom: 2px solid #2b7a4b;
+        }
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            animation: fadeSlideUp 0.4s ease;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(15px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .card, .appliance-form, .stat-card, .chart-container, .suggestions-box {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 32, 16, 0.2);
+            border: 1px solid rgba(70, 130, 90, 0.25);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #1a4d34, #2d8a58);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .appliance-item {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #3baa72;
+        }
+        .delete-btn, .edit-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .wattage-hint { font-size: 0.7rem; color: #2b7a4b; margin-top: 4px; }
+        .badge {
+            background: #eef3ea;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 850px) {
+            .landing-wrapper { flex-direction: column; }
+            .feature-card { width: calc(50% - 0.8rem); }
+        }
+        @media (max-width: 550px) {
+            .feature-card { width: 100%; }
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #4f6f5e;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- LANDING SECTION -->
+    <div id="landingSection">
+        <div class="landing-wrapper">
+            <div class="landing-info">
+                <h1>EcoWatt Vision</h1>
+                <div class="tagline">Smarter energy · Greener footprint · Real savings</div>
+                <p style="margin-bottom: 1.2rem;">Understand, track, and reduce your household electricity consumption with AI‑powered insights. Start saving money and the planet today.</p>
+                <div class="feature-grid">
+                    <div class="feature-card"><i class="fas fa-microchip"></i><h3>Smart Tracking</h3><p>Add any appliance, auto‑estimate wattage, monitor daily usage.</p></div>
+                    <div class="feature-card"><i class="fas fa-chart-line"></i><h3>Bill Predictor</h3><p>Accurate bill calculation using progressive slab rates.</p></div>
+                    <div class="feature-card"><i class="fas fa-leaf"></i><h3>Eco Insights</h3><p>Personalised recommendations to cut costs & carbon footprint.</p></div>
+                </div>
+                <div><i class="fas fa-charging-station"></i> Trusted by 500+ households · <i class="fas fa-cloud-sun"></i> Carbon saving mode</div>
+            </div>
+            <!-- AUTH CARD -->
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo-icon"><i class="fas fa-leaf" style="font-size: 2rem; color:#2b7a4b;"></i></div>
+                    <h2>Get Started</h2>
+                    <p style="color:#547a64;">Login or create your free account</p>
+                </div>
+                <div class="auth-tabs" id="authTabsLanding">
+                    <button id="signupTabBtnLand" class="tab-btn tab-active">Sign Up</button>
+                    <button id="loginTabBtnLand" class="tab-btn">Login</button>
+                </div>
+                <div id="signupFormLand">
+                    <div class="input-group"><label><i class="fas fa-user"></i> Full Name</label><input type="text" id="signupName" placeholder="Alex Johnson"></div>
+                    <div class="input-group"><label><i class="fas fa-envelope"></i> Email</label><input type="email" id="signupEmail" placeholder="hello@example.com"></div>
+                    <div class="input-group"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="signupPassword" placeholder="min 4 characters"></div>
+                    <button id="doSignupBtnLand" class="btn"><i class="fas fa-user-plus"></i> Create free account</button>
+                </div>
+                <div id="loginFormLand" style="display:none;">
+                    <div class="input-group"><label>Email</label><input type="email" id="loginEmail" placeholder="hello@example.com"></div>
+                    <div class="input-group"><label>Password</label><input type="password" id="loginPassword" placeholder="password"></div>
+                    <button id="doLoginBtnLand" class="btn"><i class="fas fa-sign-in-alt"></i> Sign in</button>
+                </div>
+                <p id="authMessageLand" style="text-align:center; margin-top: 1rem; font-size:0.85rem; color:#b1624b;"></p>
+            </div>
+        </div>
+        <footer>🌱 Join the green energy revolution — every kilowatt counts.</footer>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardMain" class="dashboard">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div><h2><i class="fas fa-bolt" style="color:#f5b042;"></i> Energy Intelligence Hub</h2><p id="welcomeUserMsg" style="color:#2d6a48;"><i class="fas fa-seedling"></i> Welcome back!</p></div>
+                <button id="logoutBtn" class="btn" style="background:#5e7e6e; width:auto;"><i class="fas fa-sign-out-alt"></i> Exit</button>
+            </div>
+        </div>
+
+        <!-- Tariff Info (static, no input) -->
+        <div class="card" style="background: #eef4ea;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                <div><i class="fas fa-charging-station"></i> <strong>Electricity Tariff (Progressive Slab)</strong><br><small>₹1.45 (0-50) | ₹2.60 (51-100) | ₹3.60 (101-200) | ₹6.90 (201-300) | ₹7.95 (301-400) | ₹9.00 (401-500) | ₹9.50 (>500) + ₹50 fixed</small></div>
+                <div><span class="badge"><i class="fas fa-calculator"></i> Bill calculated per month</span></div>
+            </div>
+        </div>
+
+        <!-- Add Appliance -->
+        <div class="appliance-form">
+            <h3><i class="fas fa-plug"></i> <span id="formTitle">Add Appliance</span></h3>
+            <div class="flex-row">
+                <div style="flex:1.2"><label>Appliance name</label><input type="text" id="applianceName" placeholder="e.g., Air Conditioner"></div>
+                <div style="flex:1"><label>Wattage (W) <span id="wattageHint" class="wattage-hint"></span></label><div style="display:flex; gap:8px;"><input type="number" id="applianceWatt" placeholder="1500"><button id="estimateWattageBtn" class="btn btn-sm" type="button" style="padding:0 16px;"><i class="fas fa-magic"></i> Estimate</button></div></div>
+                <div style="flex:0.8"><label>Hours/day</label><input type="number" step="0.5" id="applianceHours" placeholder="5"></div>
+                <div style="flex:0.7"><label>Quantity</label><input type="number" id="applianceQty" value="1" min="1"></div>
+                <div style="display:flex; gap:10px;"><button id="addApplianceBtn" class="btn"><i class="fas fa-plus-circle"></i> Add</button><button id="cancelEditBtn" class="btn cancel-edit" style="display:none; background:#9eaba3;">Cancel</button></div>
+            </div>
+            <div id="autoWattMsg" class="wattage-hint" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- Appliance list -->
+        <div class="card"><div style="display:flex; justify-content:space-between;"><h3><i class="fas fa-microchip"></i> Your Appliances</h3><button id="clearAllAppliancesBtn" class="btn-outline btn btn-sm">Clear all</button></div><div id="applianceListContainer" class="appliance-list" style="max-height:360px; overflow-y:auto; margin-top:1rem;"></div></div>
+
+        <!-- Stats -->
+        <div class="stats-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;">
+            <div class="stat-card"><i class="fas fa-sun"></i><div class="stat-number" id="totalDailyKwh">0.00</div><div>kWh / Day</div></div>
+            <div class="stat-card"><i class="fas fa-calendar-week"></i><div class="stat-number" id="totalMonthlyKwh">0.00</div><div>kWh / Month</div></div>
+            <div class="stat-card"><i class="fas fa-rupee-sign"></i><div class="stat-number" id="estimatedBill">₹0.00</div><div>Est. Monthly Bill</div></div>
+            <div class="stat-card"><i class="fas fa-globe-asia"></i><div class="stat-number" id="co2Emission">0.00</div><div>kg CO₂e / month</div></div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-container"><h4><i class="fas fa-chart-pie"></i> Consumption share (kWh/day)</h4><canvas id="energyPieChart" width="400" height="280" style="max-width:100%;"></canvas><div id="chartEmptyMsg" style="text-align:center; display:none;">Add appliances to see chart</div></div>
+
+        <!-- Smart Recommendations -->
+        <div class="suggestions-box"><h4><i class="fas fa-brain"></i> AI Energy Insights</h4><div id="recommendationsList"></div></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:1rem;"><button id="refreshDashboardBtn" class="btn-outline btn">Refresh Analytics</button></div>
+    </div>
+</div>
+
+<script>
+    // ---------- STORAGE KEYS ----------
+    const STORAGE_USERS = "household_energy_users";
+    const STORAGE_SESSION = "household_energy_session";
+    const APPLIANCES_KEY_PREFIX = "appliances_";
+
+    let currentUserEmail = null;
+    let appliances = [];
+    let pieChart = null;
+    let editingApplianceId = null;
+
+    // ---------- CORRECT BILL CALCULATION (slab-based) ----------
+    function calculateBill(units) {
+        let remaining = units;
+        let bill = 0;
+
+        // Slab 1: 0–50
+        if (remaining > 0) {
+            let u = Math.min(remaining, 50);
+            bill += u * 1.45;
+            remaining -= u;
+        }
+        // Slab 2: 51–100
+        if (remaining > 0) {
+            let u = Math.min(remaining, 50);
+            bill += u * 2.60;
+            remaining -= u;
+        }
+        // Slab 3: 101–200
+        if (remaining > 0) {
+            let u = Math.min(remaining, 100);
+            bill += u * 3.60;
+            remaining -= u;
+        }
+        // Slab 4: 201–300
+        if (remaining > 0) {
+            let u = Math.min(remaining, 100);
+            bill += u * 6.90;
+            remaining -= u;
+        }
+        // Slab 5: 301–400
+        if (remaining > 0) {
+            let u = Math.min(remaining, 100);
+            bill += u * 7.95;
+            remaining -= u;
+        }
+        // Slab 6: 401–500
+        if (remaining > 0) {
+            let u = Math.min(remaining, 100);
+            bill += u * 9.00;
+            remaining -= u;
+        }
+        // Above 500
+        if (remaining > 0) {
+            bill += remaining * 9.50;
+        }
+        // Fixed charge
+        bill += 50;
+        return bill;
+    }
+
+    // ---------- Wattage Database ----------
+    function getTypicalWattage(applianceName) {
+        if (!applianceName) return null;
+        const name = applianceName.toLowerCase().trim();
+        const wattageMap = [
+            { keywords: ["air conditioner", "ac", "split ac", "window ac"], watt: 1500 },
+            { keywords: ["refrigerator", "fridge", "freezer"], watt: 180 },
+            { keywords: ["led tv", "tv", "television", "smart tv"], watt: 80 },
+            { keywords: ["fan", "ceiling fan", "table fan"], watt: 70 },
+            { keywords: ["bldc fan"], watt: 35 },
+            { keywords: ["geyser", "water heater"], watt: 2000 },
+            { keywords: ["microwave", "microwave oven"], watt: 1200 },
+            { keywords: ["oven", "toaster oven"], watt: 1500 },
+            { keywords: ["induction cooktop"], watt: 1800 },
+            { keywords: ["washing machine"], watt: 500 },
+            { keywords: ["dryer"], watt: 2500 },
+            { keywords: ["laptop", "computer", "desktop"], watt: 100 },
+            { keywords: ["led bulb", "bulb", "lamp"], watt: 9 },
+            { keywords: ["tube light"], watt: 40 },
+            { keywords: ["iron"], watt: 1000 },
+            { keywords: ["vacuum cleaner"], watt: 800 },
+            { keywords: ["kettle"], watt: 1500 },
+            { keywords: ["air fryer"], watt: 1400 },
+            { keywords: ["water pump"], watt: 750 }
+        ];
+        for (let entry of wattageMap) {
+            if (entry.keywords.some(kw => name.includes(kw))) return entry.watt;
+        }
+        return null;
+    }
+
+    function estimateWattageFromName() {
+        const name = document.getElementById("applianceName").value.trim();
+        const wattField = document.getElementById("applianceWatt");
+        const hintSpan = document.getElementById("wattageHint");
+        const msgDiv = document.getElementById("autoWattMsg");
+        if (!name) { msgDiv.innerHTML = "⚠️ Enter appliance name first."; hintSpan.innerHTML = ""; return; }
+        const est = getTypicalWattage(name);
+        if (est) { wattField.value = est; hintSpan.innerHTML = `✨ Estimated: ${est} W`; msgDiv.innerHTML = `✅ Typical wattage for "${name}" is ~${est}W. You can adjust.`; }
+        else { hintSpan.innerHTML = "❓ Unknown, please enter manually"; msgDiv.innerHTML = `⚠️ No standard wattage found for "${name}". Enter approximate value.`; }
+    }
+
+    // ---------- Core functions ----------
+    function loadAppliances() {
+        if (!currentUserEmail) return [];
+        const key = APPLIANCES_KEY_PREFIX + currentUserEmail;
+        const stored = localStorage.getItem(key);
+        appliances = stored ? JSON.parse(stored) : [];
+        return appliances;
+    }
+    function saveAppliances() { if (currentUserEmail) localStorage.setItem(APPLIANCES_KEY_PREFIX + currentUserEmail, JSON.stringify(appliances)); }
+
+    function computeEnergyAndBill() {
+        let totalDailyWh = 0;
+        const breakdown = [];
+        for (let app of appliances) {
+            const dailyWh = app.watt * app.hoursPerDay * app.quantity;
+            const dailyKwh = dailyWh / 1000;
+            const monthlyKwh = dailyKwh * 30;
+            totalDailyWh += dailyWh;
+            breakdown.push({ id: app.id, name: app.name, dailyKwh, monthlyKwh, watt: app.watt, hours: app.hoursPerDay, quantity: app.quantity });
+        }
+        const totalDailyKwh = totalDailyWh / 1000;
+        const totalMonthlyKwh = totalDailyKwh * 30;
+        const totalMonthlyBill = calculateBill(totalMonthlyKwh);
+        const co2Kg = totalMonthlyKwh * 0.82; // avg Indian grid factor
+        return { totalDailyKwh, totalMonthlyKwh, totalMonthlyBill, co2Kg, applianceBreakdown: breakdown };
+    }
+
+    function updateChart(breakdown) {
+        const canvas = document.getElementById('energyPieChart');
+        const emptyMsg = document.getElementById('chartEmptyMsg');
+        if (!breakdown.length) { if(pieChart){pieChart.destroy(); pieChart=null;} canvas.style.display='none'; emptyMsg.style.display='block'; return; }
+        canvas.style.display='block'; emptyMsg.style.display='none';
+        const labels = breakdown.map(a => a.name.length>18 ? a.name.slice(0,15)+"..": a.name);
+        const data = breakdown.map(a => a.dailyKwh);
+        const ctx = canvas.getContext('2d');
+        if(pieChart){ pieChart.data.labels=labels; pieChart.data.datasets[0].data=data; pieChart.update(); }
+        else{ pieChart = new Chart(ctx,{ type:'pie', data:{ labels, datasets:[{ data, backgroundColor:['#2ecc71','#f1c40f','#e67e22','#3498db','#e74c3c','#9b59b6','#1abc9c','#f39c12','#16a085','#c0392b'], borderWidth:0 }] }, options:{ responsive:true, plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label:(ctx)=>`${ctx.label}: ${ctx.raw.toFixed(2)} kWh/day` } } } } }); }
+    }
+
+    function generateRecommendations(breakdown, totalMonthlyKwh, totalBill) {
+        const recoDiv = document.getElementById("recommendationsList");
+        if(!breakdown.length){ recoDiv.innerHTML=`<div class="suggestion-item" style="background:#fff; padding:0.8rem; border-left:5px solid #f5b042;"><i class="fas fa-plug"></i> Add appliances to get insights.</div>`; return; }
+        let html = "";
+        const sorted = [...breakdown].sort((a,b)=> (a.dailyKwh * 30 * 9.5) - (b.dailyKwh * 30 * 9.5)).reverse(); // rough sort
+        const top = sorted[0];
+        if(totalBill > 2000) html += `<div class="suggestion-item" style="background:#fff; padding:0.8rem; border-left:5px solid #e67e22;"><i class="fas fa-exclamation-triangle"></i> <strong>⚠️ High bill: ₹${totalBill.toFixed(2)}/month</strong> — check top consumer below.</div>`;
+        if(top) html += `<div class="suggestion-item"><i class="fas fa-tachometer-alt"></i> <strong>🔌 Top consumer:</strong> "${top.name}" uses ${top.dailyKwh.toFixed(2)} kWh/day. Reducing usage by 1 hour/day could save ~₹${(top.dailyKwh * 30 * 0.2 * 7).toFixed(0)} per month.</div>`;
+        
+        // Appliance-specific tips (without exact savings to avoid complexity)
+        for(let app of breakdown){
+            if(app.name.toLowerCase().includes("ac")) html += `<div class="suggestion-item"><i class="fas fa-wind"></i> ❄️ Set AC to 24°C and clean filters regularly — can reduce consumption by 20-30%.</div>`;
+            if(app.name.toLowerCase().includes("refrigerator")) html += `<div class="suggestion-item"><i class="fas fa-ice-cream"></i> 🧊 Keep fridge at 4°C and avoid overfilling — saves up to 15% energy.</div>`;
+            if((app.name.toLowerCase().includes("fan") || app.name.toLowerCase().includes("ceiling")) && app.watt > 60) html += `<div class="suggestion-item"><i class="fas fa-fan"></i> 🌀 Upgrade to BLDC fan (35W) — uses half the electricity of conventional fans.</div>`;
+            if(app.name.toLowerCase().includes("geyser")) html += `<div class="suggestion-item"><i class="fas fa-hot-tub"></i> 💧 Use geyser timer and insulation — saves up to 25% energy.</div>`;
+            if((app.name.toLowerCase().includes("bulb") || app.name.toLowerCase().includes("light")) && app.watt > 12) html += `<div class="suggestion-item"><i class="fas fa-lightbulb"></i> 💡 Replace with 9W LED bulbs — reduce lighting cost by 70%.</div>`;
+        }
+        if(totalMonthlyKwh > 250) html += `<div class="suggestion-item"><i class="fas fa-charging-station"></i> ⏰ Shift heavy appliances to off-peak hours if your utility offers time-of-day tariffs.</div>`;
+        if(!html) html = `<div class="suggestion-item"><i class="fas fa-check-circle"></i> Great! Your energy footprint is efficient. Keep monitoring.</div>`;
+        recoDiv.innerHTML = html;
+    }
+
+    function updateDashboard() {
+        if(!currentUserEmail) return;
+        const { totalDailyKwh, totalMonthlyKwh, totalMonthlyBill, co2Kg, applianceBreakdown } = computeEnergyAndBill();
+        document.getElementById("totalDailyKwh").innerHTML = totalDailyKwh.toFixed(2);
+        document.getElementById("totalMonthlyKwh").innerHTML = totalMonthlyKwh.toFixed(2);
+        document.getElementById("estimatedBill").innerHTML = `₹${totalMonthlyBill.toFixed(2)}`;
+        document.getElementById("co2Emission").innerHTML = co2Kg.toFixed(1);
+        updateChart(applianceBreakdown);
+        generateRecommendations(applianceBreakdown, totalMonthlyKwh, totalMonthlyBill);
+        renderApplianceList();
+    }
+
+    function renderApplianceList() {
+        const container = document.getElementById("applianceListContainer");
+        if(!appliances.length){ container.innerHTML='<p style="color:#7e9b89; text-align:center;">✨ No appliances yet. Add devices to start monitoring.</p>'; return; }
+        let html = "";
+        appliances.forEach(app=>{
+            const dailyKwh = (app.watt * app.hoursPerDay * app.quantity)/1000;
+            const monthlyKwh = dailyKwh * 30;
+            const approxMonthlyCost = calculateBill(monthlyKwh); // only for display, not stored
+            html += `<div class="appliance-item"><div style="flex:1"><span style="font-weight:800;">${escapeHtml(app.name)}</span><div style="font-size:0.8rem;">⚡ ${app.watt} W · ⏱️ ${app.hoursPerDay} h/day · 🔢 ${app.quantity}</div><div>📊 ${dailyKwh.toFixed(2)} kWh/day · 💰 ~₹${approxMonthlyCost.toFixed(2)}/month</div></div><div><button class="edit-btn" data-id="${app.id}"><i class="fas fa-pen"></i></button><button class="delete-btn" data-id="${app.id}"><i class="fas fa-trash-alt"></i></button></div></div>`;
+        });
+        container.innerHTML=html;
+        document.querySelectorAll('.delete-btn').forEach(btn=>btn.addEventListener('click',(e)=>{ const id=parseInt(btn.dataset.id); if(confirm("Remove appliance?")) deleteApplianceById(id); }));
+        document.querySelectorAll('.edit-btn').forEach(btn=>btn.addEventListener('click',(e)=>{ const id=parseInt(btn.dataset.id); startEditAppliance(id); }));
+    }
+
+    function deleteApplianceById(id){ appliances=appliances.filter(a=>a.id!==id); saveAppliances(); if(editingApplianceId===id) resetEditMode(); updateDashboard(); }
+    function startEditAppliance(id){ const app=appliances.find(a=>a.id===id); if(!app) return; editingApplianceId=id; document.getElementById("applianceName").value=app.name; document.getElementById("applianceWatt").value=app.watt; document.getElementById("applianceHours").value=app.hoursPerDay; document.getElementById("applianceQty").value=app.quantity; document.getElementById("addApplianceBtn").innerHTML='<i class="fas fa-save"></i> Update'; document.getElementById("cancelEditBtn").style.display="inline-flex"; document.getElementById("formTitle").innerText="✏️ Edit Appliance"; }
+    function resetEditMode(){ editingApplianceId=null; document.getElementById("applianceName").value=""; document.getElementById("applianceWatt").value=""; document.getElementById("applianceHours").value=""; document.getElementById("applianceQty").value="1"; document.getElementById("addApplianceBtn").innerHTML='<i class="fas fa-plus-circle"></i> Add'; document.getElementById("cancelEditBtn").style.display="none"; document.getElementById("formTitle").innerText="Add Appliance"; document.getElementById("wattageHint").innerHTML=""; document.getElementById("autoWattMsg").innerHTML=""; }
+    function addOrUpdateAppliance(){ let name=document.getElementById("applianceName").value.trim(); let watt=parseFloat(document.getElementById("applianceWatt").value); let hours=parseFloat(document.getElementById("applianceHours").value); let qty=parseInt(document.getElementById("applianceQty").value); if(!name||isNaN(watt)||watt<=0||isNaN(hours)||hours<=0||isNaN(qty)||qty<1){ alert("Valid details required. Use 'Estimate' if unsure about wattage."); return; }
+        if(editingApplianceId!==null){ const idx=appliances.findIndex(a=>a.id===editingApplianceId); if(idx!==-1){ appliances[idx]={...appliances[idx], name, watt, hoursPerDay:hours, quantity:qty }; saveAppliances(); resetEditMode(); updateDashboard(); } else resetEditMode(); }
+        else{ const newId=Date.now()+Math.floor(Math.random()*10000); appliances.push({ id:newId, name, watt, hoursPerDay:hours, quantity:qty }); saveAppliances(); document.getElementById("applianceName").value=""; document.getElementById("applianceWatt").value=""; document.getElementById("applianceHours").value=""; document.getElementById("applianceQty").value="1"; updateDashboard(); }
+    }
+    function clearAllAppliances(){ if(appliances.length && confirm("Delete ALL appliances?")){ appliances=[]; saveAppliances(); if(editingApplianceId) resetEditMode(); updateDashboard(); } }
+
+    // ---------- AUTH ----------
+    function initUserStorage(){ if(!localStorage.getItem(STORAGE_USERS)) localStorage.setItem(STORAGE_USERS, JSON.stringify([])); }
+    function signup(){ const name=document.getElementById("signupName").value.trim(); const email=document.getElementById("signupEmail").value.trim().toLowerCase(); const pwd=document.getElementById("signupPassword").value; if(!name||!email||!pwd||pwd.length<3){ document.getElementById("authMessageLand").innerText="All fields required (password ≥3 chars)"; return; } let users=JSON.parse(localStorage.getItem(STORAGE_USERS)); if(users.find(u=>u.email===email)){ document.getElementById("authMessageLand").innerText="Email already exists."; return; } users.push({name,email,password:pwd}); localStorage.setItem(STORAGE_USERS,JSON.stringify(users)); document.getElementById("authMessageLand").innerText="✅ Account created! Please login."; showLoginTab(); }
+    function login(){ const email=document.getElementById("loginEmail").value.trim().toLowerCase(); const pwd=document.getElementById("loginPassword").value; let users=JSON.parse(localStorage.getItem(STORAGE_USERS)); const user=users.find(u=>u.email===email && u.password===pwd); if(!user){ document.getElementById("authMessageLand").innerText="Invalid email/password"; return; } currentUserEmail=email; localStorage.setItem(STORAGE_SESSION,JSON.stringify({email:currentUserEmail,name:user.name})); loadAppliances(); document.getElementById("welcomeUserMsg").innerHTML=`<i class="fas fa-seedling"></i> Welcome, ${user.name}!`; document.getElementById("landingSection").style.display="none"; document.getElementById("dashboardMain").style.display="block"; if(pieChart){pieChart.destroy(); pieChart=null;} updateDashboard(); }
+    function logout(){ localStorage.removeItem(STORAGE_SESSION); currentUserEmail=null; appliances=[]; if(pieChart){pieChart.destroy(); pieChart=null;} document.getElementById("landingSection").style.display="block"; document.getElementById("dashboardMain").style.display="none"; resetEditMode(); }
+    function showSignupTab(){ document.getElementById("signupFormLand").style.display="block"; document.getElementById("loginFormLand").style.display="none"; document.getElementById("signupTabBtnLand").classList.add("tab-active"); document.getElementById("loginTabBtnLand").classList.remove("tab-active"); }
+    function showLoginTab(){ document.getElementById("signupFormLand").style.display="none"; document.getElementById("loginFormLand").style.display="block"; document.getElementById("loginTabBtnLand").classList.add("tab-active"); document.getElementById("signupTabBtnLand").classList.remove("tab-active"); }
+    function checkSession(){ const session=localStorage.getItem(STORAGE_SESSION); if(session){ const {email,name}=JSON.parse(session); currentUserEmail=email; loadAppliances(); document.getElementById("welcomeUserMsg").innerHTML=`<i class="fas fa-seedling"></i> Welcome, ${name}!`; document.getElementById("landingSection").style.display="none"; document.getElementById("dashboardMain").style.display="block"; updateDashboard(); } else{ document.getElementById("landingSection").style.display="block"; document.getElementById("dashboardMain").style.display="none"; } }
+    function escapeHtml(str){ return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    window.onload=()=>{ initUserStorage(); checkSession(); document.getElementById("doSignupBtnLand").addEventListener("click",signup); document.getElementById("doLoginBtnLand").addEventListener("click",login); document.getElementById("logoutBtn").addEventListener("click",logout); document.getElementById("addApplianceBtn").addEventListener("click",addOrUpdateAppliance); document.getElementById("cancelEditBtn").addEventListener("click",resetEditMode); document.getElementById("clearAllAppliancesBtn").addEventListener("click",clearAllAppliances); document.getElementById("refreshDashboardBtn").addEventListener("click",()=>updateDashboard()); document.getElementById("estimateWattageBtn").addEventListener("click",estimateWattageFromName); document.getElementById("signupTabBtnLand").addEventListener("click",showSignupTab); document.getElementById("loginTabBtnLand").addEventListener("click",showLoginTab); showSignupTab(); };
+</script>
+</body>
+</html>
